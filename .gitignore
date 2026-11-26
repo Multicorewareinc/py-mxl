@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv*/
+venv*/
+.python-version
+
+# cffi build products
+_mxl_cffi.c
+*.o
+*.so
+*.dylib
+
+# tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+site/
+*.lprof
+*.prof
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store

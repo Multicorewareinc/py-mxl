@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in py-mxl doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A short script or the commands that show the problem.
+      render: python
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `python -m mxl_doctor`
+      description: It shows your OS, Python, py-mxl and libmxl versions and where libmxl was found.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install libmxl?
+      options:
+        - scripts/install-libmxl.sh
+        - Built myself with CMake and installed to a prefix
+        - Un-installed build tree (MXL_INCLUDE_DIR / MXL_LIB_DIR)
+        - Distribution / container package
+        - Other

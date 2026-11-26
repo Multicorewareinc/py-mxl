@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: libmxl itself
+    url: https://github.com/dmf-mxl/mxl/issues
+    about: Problems in libmxl (not the Python binding) belong in the libmxl project.
+  - name: Security vulnerability
+    url: https://github.com/Multicorewareinc/py-mxl/security/advisories/new
+    about: Please report security problems privately.

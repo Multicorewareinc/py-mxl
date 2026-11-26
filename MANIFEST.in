@@ -1,0 +1,5 @@
+include README.md LICENSE CHANGELOG.md CONTRIBUTING.md SECURITY.md mkdocs.yml
+recursive-include tests *.py
+recursive-include examples *.py *.md
+recursive-include docs *.md
+include scripts/install-libmxl.sh

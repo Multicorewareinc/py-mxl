@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an addition or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the use case. What is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behaviour
+      render: python
+  - type: input
+    id: libmxl
+    attributes:
+      label: Related libmxl API (if any)
+      placeholder: e.g. mxlFlowReaderGetEvent

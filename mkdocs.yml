@@ -1,0 +1,48 @@
+site_name: py-mxl
+site_description: Python bindings for the EBU DMF Media eXchange Layer (libmxl)
+repo_url: https://github.com/Multicorewareinc/py-mxl
+edit_uri: edit/main/docs/
+copyright: Copyright 2026 MulticoreWare Inc. — Apache-2.0
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: { icon: material/brightness-4, name: Light mode }
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - User guide: user-guide.md
+  - Examples: examples.md
+  - Troubleshooting: troubleshooting.md
+  - API reference: api.md
+  - Changelog: changelog.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets: { base_path: ["."] }
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            docstring_style: sphinx
+            members_order: source
+            show_root_heading: true
+            heading_level: 3

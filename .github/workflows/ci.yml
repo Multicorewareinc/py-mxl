@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"   # weekly: catch upstream libmxl `main` changes early
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff mypy cffi
+      - run: ruff check .
+      - run: mypy
+
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "mkdocs-material>=9.5" "mkdocstrings[python]>=0.26"
+      - run: mkdocs build --strict
+
+  sdist:
+    # The sdist must build without libmxl installed (that is how the release job builds it).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build --sdist
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  test:
+    name: test (${{ matrix.os }}, libmxl ${{ matrix.libmxl }}, py${{ matrix.python }})
+    needs: sdist
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, libmxl: v1.1.0, python: "3.10" }
+          - { os: ubuntu-24.04, libmxl: v1.1.0, python: "3.11" }
+          - { os: ubuntu-24.04, libmxl: v1.1.0, python: "3.12" }
+          - { os: ubuntu-24.04, libmxl: v1.1.0, python: "3.13" }
+          - { os: ubuntu-24.04, libmxl: main,   python: "3.12" }
+          - { os: macos-14,     libmxl: v1.1.0, python: "3.12" }
+          - { os: macos-14,     libmxl: main,   python: "3.12" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Build prerequisites
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q && sudo apt-get install -yq ninja-build pkg-config
+          else
+            brew install ninja pkgconf
+          fi
+
+      - name: Resolve libmxl commit
+        id: mxl
+        run: echo "sha=$(git ls-remote https://github.com/dmf-mxl/mxl.git '${{ matrix.libmxl }}' | head -1 | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache libmxl install
+        id: cache-mxl
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/mxl
+          key: libmxl-${{ runner.os }}-${{ runner.arch }}-${{ matrix.libmxl }}-${{ steps.mxl.outputs.sha }}
+
+      - name: Cache vcpkg binaries
+        if: steps.cache-mxl.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.mxl.outputs.sha }}
+          restore-keys: vcpkg-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install libmxl ${{ matrix.libmxl }}
+        if: steps.cache-mxl.outputs.cache-hit != 'true'
+        run: scripts/install-libmxl.sh --ref "${{ matrix.libmxl }}"
+
+      # No MXL_* variables on purpose: ~/.local/mxl must be found automatically.
+      - name: Install py-mxl from the sdist
+        uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - run: pip install -v "$(ls dist/*.tar.gz)[test]"
+
+      - name: Doctor
+        run: |
+          mkdir -p "${RUNNER_TEMP}/mxl" && export MXL_DOMAIN="${RUNNER_TEMP}/mxl"
+          python -m mxl_doctor
+
+      - name: Tests
+        run: pytest -v

@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2026 MulticoreWare Inc.
+# SPDX-FileCopyrightText: 2025 Contributors to the Media eXchange Layer project.
 # SPDX-License-Identifier: Apache-2.0
 """
 cffi build script for the libmxl binding (API / out-of-line mode).
@@ -27,6 +28,9 @@ from cffi import FFI
 
 # ---------------------------------------------------------------------------
 # cdef: the subset of the libmxl v1.x C API that Python can see.
+# The declarations below are taken from the public libmxl headers
+# (https://github.com/dmf-mxl/mxl, lib/include/mxl/*.h), which are
+# Copyright Contributors to the Media eXchange Layer project, licensed Apache-2.0.
 # Struct layouts use "...;" so cffi takes sizes/offsets from the real headers.
 # ---------------------------------------------------------------------------
 CDEF = r"""

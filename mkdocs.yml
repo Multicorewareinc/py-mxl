@@ -1,5 +1,5 @@
 site_name: py-mxl
-site_description: Python bindings for the EBU DMF Media eXchange Layer (libmxl)
+site_description: Python bindings for the Media eXchange Layer (libmxl)
 repo_url: https://github.com/Multicorewareinc/py-mxl
 edit_uri: edit/main/docs/
 copyright: Copyright 2026 MulticoreWare Inc. — Apache-2.0

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Trademark and non-affiliation disclaimer in the README and docs, and attribution of the cffi
+  declarations to the libmxl headers they are taken from.
+
+### Changed
+- Short package descriptions (PyPI, docs site, module docstring) no longer say "EBU DMF".
+
 ## [0.2.0] - 2026-11-26
 
 First public release.

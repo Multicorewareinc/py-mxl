@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 MulticoreWare Inc.
 # SPDX-License-Identifier: Apache-2.0
-"""py-mxl: Python bindings for the EBU DMF Media eXchange Layer (libmxl).
+"""py-mxl: Python bindings for the Media eXchange Layer (libmxl).
 
     import mxl
 

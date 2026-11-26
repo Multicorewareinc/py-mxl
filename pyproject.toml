@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "py-mxl"
 dynamic = ["version"]
-description = "Python bindings for the EBU DMF Media eXchange Layer (libmxl)"
+description = "Python bindings for the Media eXchange Layer (libmxl)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"

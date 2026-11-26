@@ -4,7 +4,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
 
-Python bindings for the EBU DMF **Media eXchange Layer** ([libmxl](https://github.com/dmf-mxl/mxl)).
+Python bindings for the **Media eXchange Layer** ([libmxl](https://github.com/dmf-mxl/mxl)), the media data plane of the EBU Dynamic Media Facility (DMF) architecture.
 Read and write video, data and audio flows in an MXL domain from Python. Grain access is zero-copy,
 and the GIL is released whenever libmxl blocks.
 
@@ -176,4 +176,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and release process.
 ## License
 
 [Apache-2.0](LICENSE). libmxl is a separate project, also Apache-2.0, by the
-[DMF MXL contributors](https://github.com/dmf-mxl/mxl).
+[Contributors to the Media eXchange Layer project](https://github.com/dmf-mxl/mxl).
+py-mxl does not bundle or redistribute libmxl; it builds against the copy you install.
+
+## Disclaimer
+
+py-mxl is an independent project maintained by MulticoreWare Inc. It is not an official
+MXL project release and is not affiliated with, sponsored by or endorsed by the Media eXchange
+Layer project, LF Projects, LLC, the Linux Foundation or the European Broadcasting Union (EBU).
+Media eXchange Layer (MXL) is a Series of LF Projects, LLC. All trademarks belong to their
+respective owners, and names are used only to identify the software py-mxl works with.

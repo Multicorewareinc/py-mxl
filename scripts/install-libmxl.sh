@@ -7,7 +7,7 @@
 #   scripts/install-libmxl.sh                       # latest supported release -> ~/.local/mxl
 #   scripts/install-libmxl.sh --ref main            # upstream development branch (1.2.0-dev)
 #   scripts/install-libmxl.sh --prefix /opt/mxl     # system-wide (run with sudo or as a writable user)
-#   scripts/install-libmxl.sh --with-tools          # also build mxl-info, mxl-gst-testsrc, ... (needs GStreamer)
+#   scripts/install-libmxl.sh --with-tools          # also mxl-info and the mxl-gst-* GStreamer tools (needs GStreamer)
 #
 # ~/.local/mxl and /opt/mxl are searched automatically by py-mxl's build, so after
 # installing there `pip install .` in the py-mxl checkout needs no environment variables at all.
@@ -38,7 +38,8 @@ Options:
   --ref <tag|branch>   libmxl git ref to build            (default: ${REF})
   --prefix <dir>       install prefix                      (default: ${PREFIX})
   --cache <dir>        where sources/vcpkg/build live      (default: ${CACHE})
-  --with-tools         build the libmxl tools as well (GStreamer dev packages required)
+  --with-tools         also build the libmxl tools (mxl-info, mxl-gst-testsrc/-sink/-looping-filesrc)
+                       and the looping_filesrc GStreamer plugin (GStreamer dev packages required)
   --debug              Debug build instead of Release
   --jobs <n>           parallel build jobs
   -D<var>=<value>      extra CMake argument, e.g. -DMXL_TARGET_ARCH=armv8.2-a (Raspberry Pi 5)
@@ -148,6 +149,26 @@ else
     git -C "$SRC" checkout --quiet --detach "${REF}"            # a tag or commit
 fi
 
+# libmxl skips the mxl-gst-* tools *silently* when GStreamer's development files are missing,
+# so check for them here rather than leave the user wondering where the tools went.
+if [[ "$WITH_TOOLS" == ON ]]; then
+    gst_missing=()
+    for m in gstreamer-1.0 gstreamer-base-1.0 gstreamer-app-1.0 gstreamer-audio-1.0 gstreamer-video-1.0; do
+        pkg-config --exists "$m" || gst_missing+=("$m")
+    done
+    if [[ ${#gst_missing[@]} -gt 0 ]]; then
+        {
+            echo "error: --with-tools needs the GStreamer development files (missing: ${gst_missing[*]})."
+            case "$OS" in
+                Linux)  echo "  Debian/Ubuntu: sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \\"
+                        echo "                   gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x" ;;
+                Darwin) echo "  macOS: brew install gstreamer" ;;
+            esac
+        } >&2
+        exit 1
+    fi
+fi
+
 # libmxl v1.1.x depends on pcapplusplus -> libpcap, whose vcpkg port needs bison and flex
 # (upstream main dropped it). macOS ships both with the Xcode command line tools.
 if [[ "$OS" == "Linux" ]] && grep -q '"pcapplusplus"' "${SRC}/vcpkg.json" 2>/dev/null; then
@@ -171,14 +192,32 @@ cmake_args=(
     -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
     -DCMAKE_INSTALL_PREFIX="$PREFIX"
     -DBUILD_SHARED_LIBS=ON
-    -DBUILD_TESTS=OFF -DBUILD_DOCS=OFF -DBUILD_UTILS=OFF
+    -DBUILD_TESTS=OFF -DBUILD_DOCS=OFF
     -DBUILD_TOOLS="$WITH_TOOLS"
+    -DBUILD_UTILS="$WITH_TOOLS"     # utils/ holds the looping_filesrc plugin mxl-gst-looping-filesrc loads
 )
 if [[ "$OS" == "Darwin" ]]; then
     case "$(uname -m)" in
         arm64)  cmake_args+=(-DVCPKG_TARGET_TRIPLET=arm64-osx) ;;
         x86_64) cmake_args+=(-DVCPKG_TARGET_TRIPLET=x64-osx) ;;
     esac
+fi
+if [[ "$WITH_TOOLS" == ON ]]; then
+    # The mxl-gst-* tools set no install rpath upstream, so once installed they can't find libmxl
+    # ("Library not loaded: @rpath/libmxl.1.dylib" / "libmxl.so.1: cannot open shared object file").
+    # Give targets without their own INSTALL_RPATH one relative to the binary.
+    if [[ "$OS" == Darwin ]]; then
+        cmake_args+=(-DCMAKE_INSTALL_RPATH="@loader_path/../lib")
+    else
+        cmake_args+=(-DCMAKE_INSTALL_RPATH='$ORIGIN/../lib;$ORIGIN/../lib64')
+    fi
+    # libmxl v1.1.x's looping_filesrc plugin does `#include <gstreamer-1.0/gst/gstinfo.h>`, which only
+    # resolves when GStreamer lives under a default include dir (fixed upstream after 1.1). Add
+    # GStreamer's prefix include dir for e.g. Homebrew; never add /usr/include, which breaks GCC.
+    gst_inc="$(pkg-config --variable=includedir gstreamer-1.0 2>/dev/null || true)"
+    if [[ -n "$gst_inc" && "$gst_inc" != /usr/include ]]; then
+        cmake_args+=(-DCMAKE_CXX_FLAGS="-I${gst_inc}")
+    fi
 fi
 cmake_args+=("${EXTRA_CMAKE_ARGS[@]+"${EXTRA_CMAKE_ARGS[@]}"}")
 
@@ -230,6 +269,14 @@ EOF
         ;;
 esac
 if [[ "$WITH_TOOLS" == ON ]]; then
+    plugin="$(find "$PREFIX" -name 'liblooping_filesrc.*' \( -name '*.so' -o -name '*.dylib' \) 2>/dev/null | head -1)"
     echo
-    echo "Tools are in ${PREFIX}/bin (e.g. mxl-info, mxl-gst-testsrc). Add it to PATH to use them."
+    echo "Tools installed in ${PREFIX}/bin. To use them in a shell (add to ~/.bashrc to keep):"
+    echo
+    echo "    export PATH=\"${PREFIX}/bin:\$PATH\""
+    if [[ -n "$plugin" ]]; then
+        echo "    export GST_PLUGIN_PATH=\"$(dirname "$plugin")\${GST_PLUGIN_PATH:+:\$GST_PLUGIN_PATH}\"   # for mxl-gst-looping-filesrc"
+    fi
+    echo
+    echo "See docs/libmxl-tools.md for how to use them together with py-mxl."
 fi

@@ -88,7 +88,9 @@ python examples/video_testsrc.py                                       # termina
 python examples/reader.py 77777777-7777-7777-7777-777777777777         # terminal 2: follow it
 ```
 
-See [examples/README.md](examples/README.md) for the rest (audio, echo filter, snapshots).
+See [examples/README.md](examples/README.md) for the rest (audio, echo filter, snapshots), and
+[docs/libmxl-tools.md](docs/libmxl-tools.md) to combine py-mxl with libmxl's GStreamer tools
+(`mxl-gst-testsrc`, `mxl-gst-sink`, `mxl-gst-looping-filesrc`).
 
 ## Telling the build where libmxl is
 

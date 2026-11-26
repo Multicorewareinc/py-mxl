@@ -47,10 +47,7 @@ python examples/audio_meter.py 66666666-6666-6666-6666-666666666666 # terminal 2
 
 ## With the libmxl tools
 
-The examples interoperate with every other MXL application on the same domain. If you built
-libmxl with `scripts/install-libmxl.sh --with-tools`, `mxl-gst-testsrc` makes a source, and
-`mxl-info` inspects flows:
-
-```bash
-~/.local/mxl/bin/mxl-info -d "$MXL_DOMAIN" -l
-```
+The examples interoperate with every other MXL application on the same domain. To feed them from
+GStreamer (`mxl-gst-testsrc`, `mxl-gst-looping-filesrc`) or show their output in a GStreamer window
+(`mxl-gst-sink`), build libmxl with `scripts/install-libmxl.sh --with-tools` and follow
+[the tools guide](https://github.com/Multicorewareinc/py-mxl/blob/main/docs/libmxl-tools.md).

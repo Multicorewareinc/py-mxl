@@ -10,6 +10,16 @@ All notable changes to this project are documented here. The format follows
 - Trademark and non-affiliation disclaimer in the README and docs, and attribution of the cffi
   declarations to the libmxl headers they are taken from.
 
+- Guide to using libmxl's GStreamer tools (`mxl-gst-testsrc`, `mxl-gst-sink`,
+  `mxl-gst-looping-filesrc`, `mxl-info`) together with py-mxl (`docs/libmxl-tools.md`).
+
+### Fixed
+- `install-libmxl.sh --with-tools` now also builds the `looping_filesrc` GStreamer plugin, checks
+  for GStreamer's development files (libmxl otherwise skips the tools silently), gives the
+  `mxl-gst-*` tools a run path to libmxl (upstream sets none, so they failed to start), works
+  around v1.1.x's plugin include path outside `/usr/include`, and prints the `PATH` /
+  `GST_PLUGIN_PATH` exports to use them.
+
 ### Changed
 - py-mxl is distributed as source only: install from a checkout or straight from GitHub. The
   release workflow attaches the source archive to a GitHub release, and all install hints point at

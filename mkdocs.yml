@@ -22,6 +22,7 @@ nav:
   - Installation: installation.md
   - User guide: user-guide.md
   - Examples: examples.md
+  - libmxl GStreamer tools: libmxl-tools.md
   - Troubleshooting: troubleshooting.md
   - API reference: api.md
   - Changelog: changelog.md

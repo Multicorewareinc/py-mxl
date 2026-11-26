@@ -59,6 +59,9 @@ against differs from what py-mxl supports, e.g. an unreleased upstream change. C
 | Symptom | Fix |
 | --- | --- |
 | `cmake X is too old (libmxl needs >= 3.24)` | `pip install --user cmake` (Ubuntu 22.04 ships 3.22) |
+| `g++ is gcc 11.x; libmxl needs gcc >= 12`, or vcpkg fails building `ada-url` within seconds | The C++ compiler is too old for C++20. Ubuntu 22.04's default `g++` is 11, even when `gcc` is 12. Run `sudo apt install g++-12`, then `CC=gcc-12 CXX=g++-12 scripts/install-libmxl.sh` |
+| vcpkg: `Could not find bison` / `Could not find flex` while building `libpcap` | libmxl v1.1.x pulls in libpcap (through pcapplusplus). Run `sudo apt install bison flex` and re-run the script; vcpkg keeps the dependencies it already built |
+| `vcpkg install failed`, followed by "unable to find Ninja" and "CMAKE_CXX_COMPILER not set" | The last two are knock-on errors from the vcpkg failure. Fix the dependency named above them. Its logs are in `~/.cache/py-mxl/vcpkg/buildtrees/<port>/`, and the script prints their paths |
 | vcpkg: `no version database entry` / baseline not found | Your `$VCPKG_ROOT` is older than libmxl's pinned baseline: `git -C $VCPKG_ROOT pull` |
 | `-march=armv8.5-a` not supported (Raspberry Pi, older ARM) | `scripts/install-libmxl.sh -DMXL_TARGET_ARCH=armv8.2-a` |
 | `--with-tools` fails looking for `gstreamer-1.0` | Install the GStreamer dev packages (`libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev`), or drop `--with-tools` |

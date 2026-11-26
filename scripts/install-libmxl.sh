@@ -13,8 +13,9 @@
 # installing there `pip install py-mxl` needs no environment variables at all.
 #
 # Dependencies (the script checks for them):
-#   Linux : git cmake (>= 3.24) ninja a C++20 compiler (gcc/g++ or clang) pkg-config curl zip unzip tar
-#           Debian/Ubuntu: sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar
+#   Linux : git cmake (>= 3.24) ninja a C++20 compiler (g++ >= 12 or clang++ >= 14) pkg-config curl zip unzip tar
+#           Debian/Ubuntu: sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar bison flex
+#           Ubuntu 22.04's default g++ is 11, too old: sudo apt install g++-12, then run with CC=gcc-12 CXX=g++-12
 #   macOS : Xcode command line tools, then: brew install cmake ninja pkg-config
 # libmxl's own C++ dependencies (spdlog, fmt, ...) are fetched by vcpkg; an existing
 # $VCPKG_ROOT is reused, otherwise vcpkg is cloned into the cache directory.
@@ -45,6 +46,7 @@ Options:
 EOF
 }
 
+ORIG_ARGS="$*"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --ref)        REF="$2"; shift 2 ;;
@@ -68,14 +70,39 @@ missing=()
 for tool in git cmake ninja pkg-config curl zip unzip tar; do
     command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
-if [[ "$OS" == "Linux" ]] && ! command -v c++ >/dev/null 2>&1; then missing+=("c++ compiler"); fi
+CXX_BIN="${CXX:-c++}"
+CC_BIN="${CC:-cc}"
+if [[ "$OS" == "Linux" ]]; then
+    command -v "$CXX_BIN" >/dev/null 2>&1 || missing+=("C++ compiler ($CXX_BIN)")
+    command -v "$CC_BIN" >/dev/null 2>&1 || missing+=("C compiler ($CC_BIN)")
+fi
 if [[ "$OS" == "Darwin" ]] && ! xcode-select -p >/dev/null 2>&1; then missing+=("Xcode command line tools"); fi
 if [[ ${#missing[@]} -gt 0 ]]; then
     echo "missing: ${missing[*]}" >&2
     case "$OS" in
-        Linux)  echo "Debian/Ubuntu: sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar" >&2 ;;
+        Linux)  echo "Debian/Ubuntu: sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar bison flex" >&2 ;;
         Darwin) echo "macOS: xcode-select --install && brew install cmake ninja pkg-config" >&2 ;;
     esac
+    exit 1
+fi
+
+# libmxl and its dependencies (ada-url in particular) need C++20: g++ >= 12 or clang++ >= 14.
+# `gcc` and `g++` can be different versions (e.g. Ubuntu 22.04 with gcc-12 but g++-11), so check
+# the C++ compiler that CMake will actually use.
+cxx_version="$("$CXX_BIN" -dumpfullversion -dumpversion 2>/dev/null | head -1)"
+cxx_major="${cxx_version%%.*}"
+if "$CXX_BIN" --version 2>/dev/null | grep -qi clang; then cxx_kind=clang; cxx_min=14; else cxx_kind=gcc; cxx_min=12; fi
+if [[ "$cxx_major" =~ ^[0-9]+$ ]] && (( cxx_major < cxx_min )); then
+    {
+        echo "error: $CXX_BIN is ${cxx_kind} ${cxx_version}; libmxl needs ${cxx_kind} >= ${cxx_min} (C++20)."
+        if [[ "$cxx_kind" == gcc ]]; then
+            echo "  Install a newer g++ and point the build at it, e.g. on Ubuntu 22.04:"
+            echo "    sudo apt install g++-12"
+            echo "    CC=gcc-12 CXX=g++-12 $0${ORIG_ARGS:+ $ORIG_ARGS}"
+        else
+            echo "  Install a newer clang and run with CC=clang-<ver> CXX=clang++-<ver>."
+        fi
+    } >&2
     exit 1
 fi
 
@@ -87,6 +114,10 @@ fi
 mkdir -p "$CACHE"
 SRC="${CACHE}/mxl-src"
 BUILD="${CACHE}/build-${REF//\//_}-${BUILD_TYPE}"
+# A configure that failed half-way caches its compiler choice; start such a build dir afresh.
+if [[ -d "$BUILD" && ! -f "$BUILD/build.ninja" ]]; then
+    rm -rf "$BUILD"
+fi
 
 # ------------------------------------------------------------------ vcpkg
 if [[ -n "${VCPKG_ROOT:-}" && -f "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" ]]; then
@@ -117,6 +148,16 @@ else
     git -C "$SRC" checkout --quiet --detach "${REF}"            # a tag or commit
 fi
 
+# libmxl v1.1.x depends on pcapplusplus -> libpcap, whose vcpkg port needs bison and flex
+# (upstream main dropped it). macOS ships both with the Xcode command line tools.
+if [[ "$OS" == "Linux" ]] && grep -q '"pcapplusplus"' "${SRC}/vcpkg.json" 2>/dev/null; then
+    need=()
+    for tool in bison flex; do command -v "$tool" >/dev/null 2>&1 || need+=("$tool"); done
+    if [[ ${#need[@]} -gt 0 ]]; then
+        die "libmxl ${REF} needs ${need[*]} to build its libpcap dependency: sudo apt install ${need[*]}"
+    fi
+fi
+
 # vcpkg's own baseline must contain the commit libmxl's vcpkg.json pins
 git -C "$VCPKG_ROOT" fetch --quiet origin 2>/dev/null || true
 
@@ -141,8 +182,20 @@ if [[ "$OS" == "Darwin" ]]; then
 fi
 cmake_args+=("${EXTRA_CMAKE_ARGS[@]+"${EXTRA_CMAKE_ARGS[@]}"}")
 
-say "configuring (first run downloads and builds libmxl's dependencies; this takes a while)"
-cmake "${cmake_args[@]}"
+say "configuring with ${CXX_BIN} (${cxx_kind} ${cxx_version:-?}); the first run downloads and builds libmxl's dependencies, which takes a while"
+if ! CC="$CC_BIN" CXX="$CXX_BIN" cmake "${cmake_args[@]}"; then
+    {
+        echo
+        echo "error: configuring libmxl failed."
+        recent="$(ls -t "${VCPKG_ROOT}"/buildtrees/*/*-err.log 2>/dev/null | head -3)"
+        if [[ -n "$recent" ]]; then
+            echo "  If a vcpkg dependency failed to build, its logs are here (newest first):"
+            while read -r log; do echo "    $log"; done <<< "$recent"
+        fi
+        echo "  See the troubleshooting guide: docs/troubleshooting.md"
+    } >&2
+    exit 1
+fi
 
 say "building"
 if [[ -n "$JOBS" ]]; then cmake --build "$BUILD" --parallel "$JOBS"; else cmake --build "$BUILD"; fi

@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
   declarations to the libmxl headers they are taken from.
 
 ### Changed
+- `install-libmxl.sh` checks the C++ compiler version up front (g++ >= 12 / clang++ >= 14) and
+  names the fix, cleans up a build directory left by a failed configure, and prints the failing
+  vcpkg dependency's log paths. It also checks for bison and flex, which libmxl v1.1.x needs on
+  Linux to build libpcap.
 - Short package descriptions (PyPI, docs site, module docstring) no longer say "EBU DMF".
 
 ## [0.2.0] - 2026-11-26

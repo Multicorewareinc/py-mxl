@@ -13,7 +13,8 @@ installed on your machine**. Installing it has three parts:
 
 | | Linux (Debian/Ubuntu) | macOS |
 | --- | --- | --- |
-| Build tools | `sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar` | `xcode-select --install` then `brew install cmake ninja pkg-config` |
+| Build tools | `sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar bison flex` | `xcode-select --install` then `brew install cmake ninja pkg-config` |
+| C++ compiler | g++ ≥ 12 or clang++ ≥ 14 (C++20). On Ubuntu 22.04: `sudo apt install g++-12` and run the script with `CC=gcc-12 CXX=g++-12` | Xcode's clang is recent enough |
 | Python | 3.10 – 3.13 with `venv` (`sudo apt install python3-venv`) | python.org, Homebrew or `uv` |
 | CMake | ≥ 3.24. On Ubuntu 22.04 use `pip install --user cmake` | Homebrew's is recent enough |
 

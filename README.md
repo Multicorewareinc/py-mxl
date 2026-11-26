@@ -46,7 +46,9 @@ scripts/install-libmxl.sh                  # latest release (v1.1.0)
 
 The script needs `git cmake (>=3.24) ninja pkg-config` and a C++ compiler:
 
-* **Debian/Ubuntu:** `sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar`
+* **Debian/Ubuntu:** `sudo apt install git cmake ninja-build build-essential pkg-config curl zip unzip tar bison flex`
+  (needs g++ ≥ 12. On Ubuntu 22.04, `sudo apt install g++-12` and run the script as
+  `CC=gcc-12 CXX=g++-12 scripts/install-libmxl.sh`)
 * **macOS:** `xcode-select --install && brew install cmake ninja pkg-config`
 
 libmxl's C++ dependencies come from [vcpkg](https://vcpkg.io). If you already have vcpkg, the

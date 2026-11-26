@@ -153,14 +153,26 @@ fi
 # so check for them here rather than leave the user wondering where the tools went.
 if [[ "$WITH_TOOLS" == ON ]]; then
     gst_missing=()
+    gst_errors=""
     for m in gstreamer-1.0 gstreamer-base-1.0 gstreamer-app-1.0 gstreamer-audio-1.0 gstreamer-video-1.0; do
-        pkg-config --exists "$m" || gst_missing+=("$m")
+        # --exists also needs every package the .pc file requires (glib-2.0, ...), as CMake does;
+        # keep pkg-config's own explanation, it names the dependency that is actually missing.
+        if ! err="$(pkg-config --exists --print-errors "$m" 2>&1)"; then
+            gst_missing+=("$m")
+            if [[ -n "$err" ]]; then gst_errors+="${err}"$'\n'; fi
+        fi
     done
     if [[ ${#gst_missing[@]} -gt 0 ]]; then
         {
-            echo "error: --with-tools needs the GStreamer development files (missing: ${gst_missing[*]})."
+            echo "error: --with-tools needs the GStreamer development files (not usable: ${gst_missing[*]})."
+            if [[ -n "$gst_errors" ]]; then
+                echo "  pkg-config says:"
+                printf '%s' "$gst_errors" | sort -u | sed 's/^/    /'
+                echo "  If those name a package other than GStreamer, install its -dev package (or fix the"
+                echo "  half-installed one, e.g. sudo apt install -f), then run this script again."
+            fi
             case "$OS" in
-                Linux)  echo "  Debian/Ubuntu: sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \\"
+                Linux)  echo "  Debian/Ubuntu: sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libunwind-dev libdw-dev \\"
                         echo "                   gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x" ;;
                 Darwin) echo "  macOS: brew install gstreamer" ;;
             esac

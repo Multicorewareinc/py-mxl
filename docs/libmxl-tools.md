@@ -17,8 +17,9 @@ Install GStreamer's development files and the plugins the tools use, then run th
 with `--with-tools`:
 
 ```bash
-# Debian/Ubuntu
-sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+# Debian/Ubuntu (libunwind-dev and libdw-dev: Ubuntu 24.04's gstreamer-1.0.pc needs them, but
+# libgstreamer1.0-dev doesn't pull them in)
+sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libunwind-dev libdw-dev \
     gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x
 # macOS
 brew install gstreamer
@@ -170,6 +171,7 @@ watch -n 1 mxl-info -d "$MXL_DOMAIN" -f <flow-id>              # live
 
 | Symptom | Fix |
 | --- | --- |
+| `Package 'libunwind', required by 'gstreamer-1.0', not found` (Ubuntu 24.04) | GStreamer's `.pc` file needs it but the `-dev` package doesn't depend on it: `sudo apt install libunwind-dev libdw-dev` |
 | No `mxl-gst-*` binaries after `--with-tools` | GStreamer development files are missing; libmxl skips these tools silently. The script now stops with the packages to install |
 | `libmxl.so.1: cannot open shared object file` / `Library not loaded: @rpath/libmxl.1.dylib` | Tools built by hand, without the run-path fix. Rebuild with `scripts/install-libmxl.sh --with-tools`, or set `LD_LIBRARY_PATH=~/.local/mxl/lib` |
 | `no element "looping_filesrc"` | `GST_PLUGIN_PATH` isn't set to `<prefix>/lib/gstreamer-1.0` in this shell |

@@ -64,7 +64,7 @@ against differs from what py-mxl supports, e.g. an unreleased upstream change. C
 | `vcpkg install failed`, followed by "unable to find Ninja" and "CMAKE_CXX_COMPILER not set" | The last two are knock-on errors from the vcpkg failure. Fix the dependency named above them. Its logs are in `~/.cache/py-mxl/vcpkg/buildtrees/<port>/`, and the script prints their paths |
 | vcpkg: `no version database entry` / baseline not found | Your `$VCPKG_ROOT` is older than libmxl's pinned baseline: `git -C $VCPKG_ROOT pull` |
 | `-march=armv8.5-a` not supported (Raspberry Pi, older ARM) | `scripts/install-libmxl.sh -DMXL_TARGET_ARCH=armv8.2-a` |
-| `--with-tools` stops with "needs the GStreamer development files" | Install them (`sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev`), or drop `--with-tools`. Problems running the tools: see [the tools guide](libmxl-tools.md#troubleshooting) |
+| `--with-tools` stops with "needs the GStreamer development files" | Install them (`sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libunwind-dev libdw-dev`), or drop `--with-tools`. If pkg-config says `Package 'libunwind', required by 'gstreamer-1.0', not found`, it's the last two: Ubuntu 24.04's GStreamer needs them but doesn't install them. Problems running the tools: see [the tools guide](libmxl-tools.md#troubleshooting) |
 
 ## Importing `mxl`
 

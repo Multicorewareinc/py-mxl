@@ -18,7 +18,8 @@ All notable changes to this project are documented here. The format follows
   for GStreamer's development files (libmxl otherwise skips the tools silently), gives the
   `mxl-gst-*` tools a run path to libmxl (upstream sets none, so they failed to start), works
   around v1.1.x's plugin include path outside `/usr/include`, and prints the `PATH` /
-  `GST_PLUGIN_PATH` exports to use them.
+  `GST_PLUGIN_PATH` exports to use them. When GStreamer isn't usable it shows pkg-config's own
+  reason (e.g. Ubuntu 24.04's missing `libunwind-dev` / `libdw-dev`) and lists those packages.
 
 ### Changed
 - py-mxl is distributed as source only: install from a checkout or straight from GitHub. The

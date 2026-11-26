@@ -62,12 +62,11 @@ By contributing, you agree that your contributions are licensed under the
 
 ## Releasing (maintainers)
 
-py-mxl ships as a **source distribution only**. It has to be compiled against the user's libmxl,
-so there are no binary wheels.
+py-mxl is distributed as **source only**. It has to be compiled against the user's libmxl, so
+there are no binary wheels, and it isn't published to a package index. Users install from a
+checkout or with `pip install "py-mxl @ git+https://github.com/Multicorewareinc/py-mxl.git@vX.Y.Z"`.
 
 1. Bump `src/mxl/_version.py`, then move the *Unreleased* changelog entries under the new version.
 2. Merge to `main`, tag `vX.Y.Z` and push the tag.
-3. The `release` workflow builds the sdist, checks it with `twine`, and publishes to PyPI through
-   [trusted publishing](https://docs.pypi.org/trusted-publishers/). One-time setup: add this
-   repository and the `release.yml` workflow as a trusted publisher of `py-mxl` on PyPI, in the
-   `pypi` environment.
+3. The `release` workflow checks that the tag matches the version, builds the source archive and
+   attaches it to a new GitHub release.

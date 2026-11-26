@@ -3,7 +3,7 @@
 Small, self-contained scripts. Every one uses `$MXL_DOMAIN`, so set it in each terminal you use.
 
 ```bash
-pip install "py-mxl[examples]"        # or, from a checkout: pip install ".[examples]"
+pip install ".[examples]"             # inside the py-mxl checkout: numpy + Pillow
 mkdir -p /dev/shm/mxl && export MXL_DOMAIN=/dev/shm/mxl     # macOS: export MXL_DOMAIN="$TMPDIR/mxl"
 ```
 

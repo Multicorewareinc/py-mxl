@@ -19,29 +19,15 @@ jobs:
         run: |
           version=$(python -c "import ast,pathlib; print(ast.literal_eval(pathlib.Path('src/mxl/_version.py').read_text().split('=')[1].strip()))")
           test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version ${version}"; exit 1; }
-      - run: pip install build twine
+      - run: pip install build
       - run: python -m build --sdist
-      - run: twine check --strict dist/*
       - uses: actions/upload-artifact@v4
         with:
           name: sdist
           path: dist/*.tar.gz
 
-  publish:
-    needs: build
-    runs-on: ubuntu-24.04
-    environment: pypi
-    permissions:
-      id-token: write   # PyPI trusted publishing
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: sdist
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
-
   github-release:
-    needs: publish
+    needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write

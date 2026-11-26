@@ -55,7 +55,7 @@ def _np():
     try:
         import numpy
     except ImportError as e:  # pragma: no cover
-        raise ImportError("this feature needs numpy: pip install 'py-mxl[numpy]'") from e
+        raise ImportError("this feature needs numpy: pip install numpy") from e
     return numpy
 
 

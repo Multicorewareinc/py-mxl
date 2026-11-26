@@ -62,7 +62,7 @@ Already have libmxl installed? Skip this step. See [Telling the build where libm
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install ".[numpy]"           # from the checkout; once published: pip install "py-mxl[numpy]"
+pip install ".[numpy]"           # run inside the py-mxl checkout
 python -m mxl_doctor             # checks the install and tells you how to fix anything that's off
 ```
 

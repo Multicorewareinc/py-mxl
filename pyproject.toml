@@ -37,7 +37,7 @@ numpy = ["numpy>=1.24"]
 examples = ["numpy>=1.24", "Pillow>=10"]
 test = ["pytest>=7", "numpy>=1.24"]
 docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.26"]
-dev = ["py-mxl[test,docs]", "ruff>=0.6", "mypy>=1.10", "build>=1.2", "twine>=5"]
+dev = ["py-mxl[test,docs]", "ruff>=0.6", "mypy>=1.10", "build>=1.2"]
 
 [project.urls]
 Homepage = "https://github.com/Multicorewareinc/py-mxl"

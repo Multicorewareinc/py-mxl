@@ -68,9 +68,12 @@ export MXL_LIB_DIR=$MXL_SRC/build/Darwin-Clang-Release/lib
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install ".[numpy]"                  # from a checkout
-# pip install "py-mxl[numpy]"           # from PyPI (builds from the source distribution)
+pip install ".[numpy]"                  # run inside the py-mxl checkout
 ```
+
+py-mxl is always built from source against your libmxl. You can also install straight from
+GitHub without a checkout:
+`pip install "py-mxl[numpy] @ git+https://github.com/Multicorewareinc/py-mxl.git"`.
 
 Extras: `numpy` (array views, audio helpers, `mxl.v210`), `examples` (numpy + Pillow), `test`,
 `docs`, `dev`.

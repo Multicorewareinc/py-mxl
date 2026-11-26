@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 MulticoreWare Inc.
 # SPDX-License-Identifier: Apache-2.0
 """
-v210 helpers (numpy; install with `pip install py-mxl[numpy]`). v210 = 10-bit 4:2:2, 6 pixels packed into 16 bytes
+v210 helpers (needs numpy: `pip install numpy`). v210 = 10-bit 4:2:2, 6 pixels packed into 16 bytes
 (4 little-endian uint32 words, 3 x 10-bit components per word, top 2 bits unused).
 
 Component order across one 4-word block:

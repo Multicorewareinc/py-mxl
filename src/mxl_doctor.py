@@ -79,7 +79,7 @@ def check_install(r: Report) -> tuple[str | None, object]:
     r.section("py-mxl package")
     spec = importlib.util.find_spec("mxl")  # does not execute mxl/__init__.py
     if spec is None or not spec.submodule_search_locations:
-        r.fail("py-mxl is not installed in this interpreter", "pip install py-mxl   (or: pip install . from a checkout)")
+        r.fail("py-mxl is not installed in this interpreter", "git clone https://github.com/Multicorewareinc/py-mxl && cd py-mxl && pip install '.[numpy]'")
         return None, None
     pkg_dir = list(spec.submodule_search_locations)[0]
     r.ok(f"package at {pkg_dir}")
@@ -91,7 +91,7 @@ def check_install(r: Report) -> tuple[str | None, object]:
     exts = glob.glob(os.path.join(pkg_dir, "_mxl_cffi*.so")) + glob.glob(os.path.join(pkg_dir, "_mxl_cffi*.pyd"))
     if not exts:
         r.fail("compiled extension mxl/_mxl_cffi is missing",
-               "reinstall so it is compiled:  pip install --force-reinstall --no-cache-dir py-mxl")
+               "reinstall so it is compiled (in your py-mxl checkout):  pip install --force-reinstall --no-deps --no-cache-dir .")
         return pkg_dir, None
     r.ok(f"extension {os.path.basename(exts[0])}")
     linked = _linked_libmxl(exts[0])
@@ -140,7 +140,7 @@ def check_import(r: Report, ext: object):
     except ImportError as e:
         r.fail(f"import failed: {e}",
                "the extension cannot find or use libmxl. Rebuild against the libmxl you have installed:\n"
-               "pip install --force-reinstall --no-deps --no-cache-dir py-mxl   (or: pip install . in a checkout)")
+               "pip install --force-reinstall --no-deps --no-cache-dir .   (in your py-mxl checkout)")
         return None
     rt = mxl.libmxl_version()
     hdr = ".".join(map(str, mxl.HEADER_VERSION))
@@ -187,7 +187,7 @@ def check_optional(r: Report) -> None:
         import numpy
         r.ok(f"numpy {numpy.__version__}")
     else:
-        r.warn("numpy not installed: no array views, audio helpers or mxl.v210", 'pip install "py-mxl[numpy]"')
+        r.warn("numpy not installed: no array views, audio helpers or mxl.v210", "pip install numpy")
 
 
 def main(argv: list[str] | None = None) -> int:

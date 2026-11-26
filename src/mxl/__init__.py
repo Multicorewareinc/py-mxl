@@ -22,7 +22,7 @@ except ImportError as e:  # pragma: no cover
         "py-mxl's compiled extension (mxl._mxl_cffi) could not be loaded: "
         f"{e}\nRun `python -m mxl_doctor` to see what is wrong and how to fix it. Usually the "
         "fix is to rebuild against the installed libmxl: "
-        "`pip install --force-reinstall --no-deps --no-cache-dir py-mxl`."
+        "`pip install --force-reinstall --no-deps --no-cache-dir .` in your py-mxl checkout."
     ) from e
 
 from . import flowdef

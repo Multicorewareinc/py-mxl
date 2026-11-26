@@ -10,7 +10,7 @@
 #   scripts/install-libmxl.sh --with-tools          # also build mxl-info, mxl-gst-testsrc, ... (needs GStreamer)
 #
 # ~/.local/mxl and /opt/mxl are searched automatically by py-mxl's build, so after
-# installing there `pip install py-mxl` needs no environment variables at all.
+# installing there `pip install .` in the py-mxl checkout needs no environment variables at all.
 #
 # Dependencies (the script checks for them):
 #   Linux : git cmake (>= 3.24) ninja a C++20 compiler (g++ >= 12 or clang++ >= 14) pkg-config curl zip unzip tar
@@ -217,7 +217,7 @@ case "$PREFIX" in
 
 py-mxl will find it automatically:
 
-    pip install py-mxl              # or: pip install ".[numpy]" from a py-mxl checkout
+    pip install ".[numpy]"          # inside the py-mxl checkout
 EOF
         ;;
     *)
@@ -225,7 +225,7 @@ EOF
 
 ${PREFIX} is not a default search location; tell the py-mxl build where it is:
 
-    MXL_PREFIX=${PREFIX} pip install py-mxl
+    MXL_PREFIX=${PREFIX} pip install ".[numpy]"     # inside the py-mxl checkout
 EOF
         ;;
 esac

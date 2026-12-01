@@ -106,7 +106,7 @@ jobs:
 
       # No MXL_* variables on purpose: ~/.local/mxl must be found automatically.
       - name: Install py-mxl from the sdist
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: sdist
           path: dist
